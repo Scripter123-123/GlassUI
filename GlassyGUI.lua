@@ -1,0 +1,134 @@
+-- Glass UI (Movable + Close + Minimize/Restore) [Clean Base]
+local CoreGui = game:GetService("CoreGui")
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- Cleanup
+pcall(function()
+    local old = CoreGui:FindFirstChild("GlassUI_2025")
+    if old then old:Destroy() end
+end)
+
+-- Root
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GlassUI_2025"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = CoreGui
+
+-- Main frame
+local Main = Instance.new("Frame")
+Main.Name = "Main"
+Main.Parent = ScreenGui
+Main.AnchorPoint = Vector2.new(0.5, 0.5)
+Main.Position = UDim2.new(0.5, 0, 0.45, 0)
+Main.Size = UDim2.new(0, 500, 0, 320)
+Main.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+Main.BackgroundTransparency = 0.45
+Main.Active = true
+
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+local MainStroke = Instance.new("UIStroke", Main)
+MainStroke.Thickness = 1
+MainStroke.Color = Color3.fromRGB(200, 200, 200)
+MainStroke.Transparency = 0.65
+
+-- Title bar
+local TitleBar = Instance.new("Frame", Main)
+TitleBar.Size = UDim2.new(1, 0, 0, 42)
+TitleBar.BackgroundTransparency = 1
+TitleBar.Active = true
+
+local Title = Instance.new("TextLabel", TitleBar)
+Title.Size = UDim2.new(1, -90, 1, 0)
+Title.Position = UDim2.new(0, 12, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Glass Hub"
+Title.TextColor3 = Color3.fromRGB(245,245,245)
+Title.TextSize = 18
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Font = Enum.Font.GothamBold
+
+-- Close button
+local CloseBtn = Instance.new("TextButton", TitleBar)
+CloseBtn.Size = UDim2.new(0, 36, 0, 36)
+CloseBtn.Position = UDim2.new(1, -40, 0, 3)
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255,70,70)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 18
+
+-- Minimize button
+local MinBtn = Instance.new("TextButton", TitleBar)
+MinBtn.Size = UDim2.new(0, 36, 0, 36)
+MinBtn.Position = UDim2.new(1, -80, 0, 3)
+MinBtn.BackgroundTransparency = 1
+MinBtn.Text = "-"
+MinBtn.TextColor3 = Color3.fromRGB(245,245,245)
+MinBtn.Font = Enum.Font.GothamBold
+MinBtn.TextSize = 20
+
+-- Sidebar
+local Sidebar = Instance.new("Frame", Main)
+Sidebar.Size = UDim2.new(0, 120, 1, -42)
+Sidebar.Position = UDim2.new(0, 0, 0, 42)
+Sidebar.BackgroundTransparency = 0.3
+Sidebar.BackgroundColor3 = Color3.fromRGB(45,45,45)
+Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 10)
+
+-- Content area
+local Content = Instance.new("Frame", Main)
+Content.Name = "Content"
+Content.Size = UDim2.new(1, -140, 1, -54)
+Content.Position = UDim2.new(0, 130, 0, 50)
+Content.BackgroundTransparency = 1
+
+-- Close & minimize logic
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+local minimized = false
+local fullSize = Main.Size
+MinBtn.MouseButton1Click:Connect(function()
+    if minimized then
+        Main:TweenSize(fullSize, "Out", "Quad", 0.25, true)
+        Sidebar.Visible = true
+        Content.Visible = true
+        MinBtn.Text = "-"
+        minimized = false
+    else
+        Main:TweenSize(UDim2.new(0, 500, 0, 42), "Out", "Quad", 0.25, true)
+        Sidebar.Visible = false
+        Content.Visible = false
+        MinBtn.Text = "+"
+        minimized = true
+    end
+end)
+
+-- Dragging (mobile & PC)
+local dragging, dragStart, startPos
+TitleBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Main.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement 
+    or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+print("[GlassUI] Loaded clean base (Movable, Close + Minimize/Restore).")
